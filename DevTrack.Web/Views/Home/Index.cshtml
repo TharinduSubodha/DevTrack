@@ -1,8 +1,26 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome to DevTrack</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="py-16 text-center">
+
+    <h1 class="text-4xl font-bold tracking-tight
+        text-slate-900 sm:text-5xl">
+        Welcome to DevTrack
+    </h1>
+
+    <p class="mx-auto mt-5 max-w-2xl
+        text-lg text-slate-600">
+        Manage projects, track issues, and collaborate
+        with your development team.
+    </p>
+
+    <a asp-controller="Tasks"
+       asp-action="Index"
+       class="mt-8 inline-block rounded-lg bg-blue-600
+        px-6 py-3 font-medium text-white
+        hover:bg-blue-700">
+        View Tasks
+    </a>
+
+</section>
