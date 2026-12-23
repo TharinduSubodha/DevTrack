@@ -1,16 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TaskCard from "./components/TaskCard";
 import type { Task } from "./types/task";
-
-const tasks: Task[] = [
-  { id: 1, title: "Fix login bug", priority: "High" },
-  { id: 2, title: "Design dashboard", priority: "Medium" },
-  { id: 3, title: "Update documentation", priority: "Low" },
-  { id: 4, title: "Write unit tests", priority: "High" },
-];
+import { getTasks } from "./api/tasks";
 
 function App() {
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [showTasks, setShowTasks] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadTasks() {
+      try {
+        const data = await getTasks(controller.signal);
+        setTasks(data);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : "Unable to load tasks");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadTasks();
+
+    return () => controller.abort();
+  }, []);
 
   return (
     <main className="mx-auto max-w-3xl p-8">
@@ -29,7 +49,11 @@ function App() {
         </button>
       </div>
 
-      {showTasks && (
+      {loading && <p>Loading tasks...</p>}
+
+      {error && <p className="text-red-600">{error}</p>}
+
+      {!loading && !error && showTasks && (
         <div className="space-y-3">
           {tasks.map((task) => (
             <TaskCard key={task.id} task={task} />
